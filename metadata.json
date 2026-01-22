@@ -1,0 +1,7 @@
+{
+  "name": "ONLY JOBS - Referral Marketplace",
+  "description": "A professional employee referral platform featuring AI resume matching, wallet-based identity verification, and multi-role dashboards for seekers, referrers, and admins.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

@@ -1,0 +1,110 @@
+
+import React, { useState } from 'react';
+import { MOCK_JOBS } from '../constants';
+import { Link } from 'react-router-dom';
+import { Search, MapPin, Briefcase, DollarSign, Filter, BadgeCheck, ArrowRight } from 'lucide-react';
+
+const JobBoard: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const filteredJobs = MOCK_JOBS.filter(job => 
+    job.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    job.company.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="mb-12">
+        <h1 className="text-3xl font-extrabold mb-8 dark:text-white">Explore Open Roles</h1>
+        
+        {/* Search Bar */}
+        <div className="flex flex-col md:flex-row gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-xl shadow-slate-200 dark:shadow-none border border-gray-100 dark:border-slate-800">
+          <div className="flex-grow relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <input 
+              type="text" 
+              placeholder="Search by title, company, or keyword"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-xl border-none bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 transition-all outline-none"
+            />
+          </div>
+          <div className="flex gap-4">
+            <button className="flex items-center gap-2 px-6 py-3 bg-slate-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 font-bold rounded-xl hover:bg-slate-200 transition-all">
+              <Filter size={20} />
+              Filters
+            </button>
+            <button className="px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-600/20 transition-all">
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
+        {filteredJobs.map((job) => (
+          <div key={job.id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 group">
+            <div className="flex justify-between items-start mb-6">
+              <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center font-bold text-gray-500 overflow-hidden">
+                 <img src={`https://picsum.photos/seed/${job.company}/100/100`} alt={job.company} className="w-full h-full object-cover" />
+              </div>
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                <BadgeCheck size={14} />
+                <span>Verified Referral</span>
+              </div>
+            </div>
+
+            <h3 className="text-xl font-bold mb-2 dark:text-white group-hover:text-brand-600 transition-colors line-clamp-1">{job.title}</h3>
+            <p className="text-brand-600 font-bold mb-4">{job.company}</p>
+
+            <div className="grid grid-cols-2 gap-y-3 mb-6">
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <MapPin size={16} />
+                <span>{job.location}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                <Briefcase size={16} />
+                <span>{job.experience}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 col-span-2">
+                <DollarSign size={16} />
+                <span>{job.salary}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-8">
+              {job.skills.slice(0, 3).map(skill => (
+                <span key={skill} className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-semibold">
+                  {skill}
+                </span>
+              ))}
+              {job.skills.length > 3 && (
+                <span className="px-2.5 py-1 text-slate-400 text-xs font-semibold">+{job.skills.length - 3}</span>
+              )}
+            </div>
+
+            <Link 
+              to={`/jobs/${job.id}`}
+              className="w-full py-3 border-2 border-slate-100 dark:border-slate-800 hover:border-brand-600 hover:text-brand-600 rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all dark:text-white"
+            >
+              View Details
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        ))}
+
+        {filteredJobs.length === 0 && (
+          <div className="col-span-full py-20 text-center">
+            <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Search size={32} className="text-slate-300" />
+            </div>
+            <h3 className="text-xl font-bold dark:text-white">No jobs found</h3>
+            <p className="text-gray-500 mt-2">Try adjusting your filters or search keywords</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default JobBoard;
