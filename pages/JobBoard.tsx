@@ -1,15 +1,20 @@
 
-import React, { useState } from 'react';
-import { MOCK_JOBS } from '../constants';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, MapPin, Briefcase, DollarSign, Filter, BadgeCheck, ArrowRight } from 'lucide-react';
+import { api } from '../services/api';
 
 const JobBoard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  
-  const filteredJobs = MOCK_JOBS.filter(job => 
-    job.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    job.company.toLowerCase().includes(searchTerm.toLowerCase())
+  const [jobs, setJobs] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.get<any[]>('/api/jobs').then(setJobs).catch(() => {});
+  }, []);
+
+  const filteredJobs = jobs.filter(job =>
+    job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    job.company_name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -43,10 +48,10 @@ const JobBoard: React.FC = () => {
 
       <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
         {filteredJobs.map((job) => (
-          <div key={job.id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 group">
+          <div key={job.job_id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 group">
             <div className="flex justify-between items-start mb-6">
               <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center font-bold text-gray-500 overflow-hidden">
-                 <img src={`https://picsum.photos/seed/${job.company}/100/100`} alt={job.company} className="w-full h-full object-cover" />
+                <img src={`https://picsum.photos/seed/${job.company_name}/100/100`} alt={job.company_name} className="w-full h-full object-cover" />
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
                 <BadgeCheck size={14} />
@@ -55,7 +60,7 @@ const JobBoard: React.FC = () => {
             </div>
 
             <h3 className="text-xl font-bold mb-2 dark:text-white group-hover:text-brand-600 transition-colors line-clamp-1">{job.title}</h3>
-            <p className="text-brand-600 font-bold mb-4">{job.company}</p>
+            <p className="text-brand-600 font-bold mb-4">{job.company_name}</p>
 
             <div className="grid grid-cols-2 gap-y-3 mb-6">
               <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -64,7 +69,7 @@ const JobBoard: React.FC = () => {
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <Briefcase size={16} />
-                <span>{job.experience}</span>
+                <span>{job.job_type}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-500 col-span-2">
                 <DollarSign size={16} />
@@ -73,18 +78,18 @@ const JobBoard: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap gap-2 mb-8">
-              {job.skills.slice(0, 3).map(skill => (
+              {(job.skills ?? []).slice(0, 3).map((skill: string) => (
                 <span key={skill} className="px-2.5 py-1 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-lg text-xs font-semibold">
                   {skill}
                 </span>
               ))}
-              {job.skills.length > 3 && (
+              {(job.skills ?? []).length > 3 && (
                 <span className="px-2.5 py-1 text-slate-400 text-xs font-semibold">+{job.skills.length - 3}</span>
               )}
             </div>
 
-            <Link 
-              to={`/jobs/${job.id}`}
+            <Link
+              to={`/jobs/${job.job_id}`}
               className="w-full py-3 border-2 border-slate-100 dark:border-slate-800 hover:border-brand-600 hover:text-brand-600 rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all dark:text-white"
             >
               View Details

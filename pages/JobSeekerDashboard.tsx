@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
-import { MOCK_REFERRALS } from '../constants';
+import React, { useState, useEffect } from 'react';
 import { ReferralStatus } from '../types';
+import { api } from '../services/api';
 import { 
   FileText, CheckCircle, Clock, Send, MessageSquare, 
   Upload, Search, BrainCircuit, Loader2, Sparkles, User, XCircle
@@ -10,11 +10,15 @@ import { matchResumeToJob } from '../services/geminiService';
 
 const JobSeekerDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'referrals' | 'profile' | 'ai-match'>('referrals');
+  const [applications, setApplications] = useState<any[]>([]);
   const [matching, setMatching] = useState(false);
   const [matchResult, setMatchResult] = useState<any>(null);
-  
   const [resumeText, setResumeText] = useState('');
   const [jobText, setJobText] = useState('');
+
+  useEffect(() => {
+    api.get<any[]>('/api/applications/my').then(setApplications).catch(() => {});
+  }, []);
 
   const handleAIMatch = async () => {
     if (!resumeText || !jobText) return;
@@ -64,21 +68,23 @@ const JobSeekerDashboard: React.FC = () => {
           {activeTab === 'referrals' && (
             <div className="space-y-6">
               <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold dark:text-white">Applied Referrals</h2>
-                <span className="text-sm font-medium text-gray-500">{MOCK_REFERRALS.length} Requests</span>
+                <h2 className="text-2xl font-bold dark:text-white">My Applications</h2>
+                <span className="text-sm font-medium text-gray-500">{applications.length} Applications</span>
               </div>
-              
+
               <div className="grid gap-4">
-                {MOCK_REFERRALS.map((ref) => (
-                  <div key={ref.id} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
+                {applications.map((app) => {
+                  const status = (app.status as string).charAt(0).toUpperCase() + app.status.slice(1) as ReferralStatus;
+                  return (
+                  <div key={app.application_id} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
                     <div className="flex justify-between items-start mb-6">
                       <div>
-                        <h3 className="text-lg font-bold dark:text-white">{ref.jobTitle}</h3>
-                        <p className="text-brand-600 font-medium">{ref.company}</p>
+                        <h3 className="text-lg font-bold dark:text-white">{app.title}</h3>
+                        <p className="text-brand-600 font-medium">{app.company_name}</p>
                       </div>
                       <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-gray-100 dark:border-slate-700">
-                        {statusIcons[ref.status]}
-                        <span className="text-sm font-bold uppercase tracking-wider dark:text-gray-300">{ref.status}</span>
+                        {statusIcons[status] ?? statusIcons[ReferralStatus.REQUESTED]}
+                        <span className="text-sm font-bold uppercase tracking-wider dark:text-gray-300">{app.status}</span>
                       </div>
                     </div>
 
@@ -87,7 +93,7 @@ const JobSeekerDashboard: React.FC = () => {
                       <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 dark:bg-slate-800 -translate-y-1/2 -z-0"></div>
                       <div className="flex justify-between relative z-10">
                         {[ReferralStatus.REQUESTED, ReferralStatus.REVIEWED, ReferralStatus.REFERRED, ReferralStatus.INTERVIEW, ReferralStatus.HIRED].map((s, i) => {
-                          const isCompleted = [ReferralStatus.REQUESTED, ReferralStatus.REVIEWED, ReferralStatus.REFERRED, ReferralStatus.INTERVIEW, ReferralStatus.HIRED].indexOf(ref.status) >= i;
+                          const isCompleted = [ReferralStatus.REQUESTED, ReferralStatus.REVIEWED, ReferralStatus.REFERRED, ReferralStatus.INTERVIEW, ReferralStatus.HIRED].indexOf(status) >= i;
                           return (
                             <div key={s} className="flex flex-col items-center gap-2">
                               <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
@@ -102,7 +108,8 @@ const JobSeekerDashboard: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
