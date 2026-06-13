@@ -171,6 +171,17 @@ const JobSeekerDashboard: React.FC = () => {
                 <div className="grid gap-4">
                 {applications.map((app) => {
                   const status = (app.status as string).charAt(0).toUpperCase() + app.status.slice(1) as ReferralStatus;
+                  const stage = app.status as string;
+                  // Referred lights up only when a real anonymous (ring-signed) referral exists.
+                  const steps = [
+                    { label: 'Applied',   done: true },
+                    { label: 'Reviewed',  done: ['shortlisted', 'interview', 'hired'].includes(stage) },
+                    { label: 'Referred',  done: !!app.referred },
+                    { label: 'Interview', done: ['interview', 'hired'].includes(stage) },
+                    { label: 'Hired',     done: stage === 'hired' },
+                  ];
+                  const furthest = steps.reduce((acc, s, i) => (s.done ? i : acc), 0);
+                  const progressPct = (furthest / (steps.length - 1)) * 100;
                   return (
                   <div key={app.application_id} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
                     <div className="flex justify-between items-start mb-6">
@@ -184,23 +195,24 @@ const JobSeekerDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Timeline */}
+                    {/* Timeline: Applied → Reviewed → Referred → Interview → Hired */}
                     <div className="relative mt-8">
-                      <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 dark:bg-slate-800 -translate-y-1/2 -z-0"></div>
+                      <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-100 dark:bg-slate-800 -translate-y-1/2 -z-0"></div>
+                      <div
+                        className="absolute top-1/2 left-0 h-1 bg-brand-600 dark:bg-brand-500 -translate-y-1/2 -z-0 transition-all"
+                        style={{ width: `${progressPct}%` }}
+                      ></div>
                       <div className="flex justify-between relative z-10">
-                        {[ReferralStatus.REQUESTED, ReferralStatus.REVIEWED, ReferralStatus.REFERRED, ReferralStatus.INTERVIEW, ReferralStatus.HIRED].map((s, i) => {
-                          const isCompleted = [ReferralStatus.REQUESTED, ReferralStatus.REVIEWED, ReferralStatus.REFERRED, ReferralStatus.INTERVIEW, ReferralStatus.HIRED].indexOf(status) >= i;
-                          return (
-                            <div key={s} className="flex flex-col items-center gap-2">
-                              <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
-                                isCompleted ? "bg-brand-600 border-brand-600 text-white" : "bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-400"
-                              }`}>
-                                {isCompleted ? <CheckCircle size={14} /> : i + 1}
-                              </div>
-                              <span className={`text-[10px] font-bold uppercase ${isCompleted ? "text-brand-600" : "text-gray-400"}`}>{s}</span>
+                        {steps.map((step, i) => (
+                          <div key={i} className="flex flex-col items-center gap-2">
+                            <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
+                              step.done ? "bg-brand-600 border-brand-600 text-white" : "bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-700 text-gray-400"
+                            }`}>
+                              {step.done ? <CheckCircle size={14} /> : i + 1}
                             </div>
-                          );
-                        })}
+                            <span className={`text-[10px] font-bold uppercase whitespace-nowrap ${step.done ? "text-brand-600 dark:text-brand-400" : "text-gray-400 dark:text-gray-600"}`}>{step.label}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>

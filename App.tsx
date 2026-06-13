@@ -35,8 +35,18 @@ const AppContent: React.FC = () => (
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/jobs" element={<JobBoard />} />
-        <Route path="/jobs/:id" element={<JobDetails />} />
+        
+        <Route path="/jobs" element={
+          <ProtectedRoute allowedRoles={[UserRole.JOB_SEEKER]}>
+            <JobBoard />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/jobs/:id" element={
+          <ProtectedRoute allowedRoles={[UserRole.JOB_SEEKER]}>
+            <JobDetails />
+          </ProtectedRoute>
+        } />
 
         <Route path="/dashboard/seeker" element={
           <ProtectedRoute allowedRoles={[UserRole.JOB_SEEKER]}>
