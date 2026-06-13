@@ -174,8 +174,8 @@ const JobSeekerDashboard: React.FC = () => {
                   const stage = app.status as string;
                   // Referred lights up only when a real anonymous (ring-signed) referral exists.
                   const steps = [
-                    { label: 'Applied',   done: true },
-                    { label: 'Reviewed',  done: ['shortlisted', 'interview', 'hired'].includes(stage) },
+                    { label: 'Applied',     done: true },
+                    { label: 'Shortlisted', done: ['shortlisted', 'interview', 'hired'].includes(stage) },
                     { label: 'Referred',  done: !!app.referred },
                     { label: 'Interview', done: ['interview', 'hired'].includes(stage) },
                     { label: 'Hired',     done: stage === 'hired' },
@@ -195,7 +195,7 @@ const JobSeekerDashboard: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Timeline: Applied → Reviewed → Referred → Interview → Hired */}
+                    {/* Timeline: Applied → Shortlisted → Referred → Interview → Hired */}
                     <div className="relative mt-8">
                       <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-100 dark:bg-slate-800 -translate-y-1/2 -z-0"></div>
                       <div
@@ -298,7 +298,13 @@ const JobSeekerDashboard: React.FC = () => {
                       <div className="max-w-md mx-auto h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-brand-400 to-brand-500 rounded-full transition-all" style={{ width: `${matchResult.matchPercentage}%` }} />
                       </div>
-                      <p className="text-sm text-gray-500 mt-4">Strong alignment — you're a good fit for this role.</p>
+                      <p className="text-sm text-gray-500 mt-4">
+                        {matchResult.matchPercentage >= 70
+                          ? "Strong alignment — you're a good fit for this role."
+                          : matchResult.matchPercentage >= 45
+                          ? 'Some alignment — tailor your resume to close the gaps.'
+                          : 'Low alignment — this role may not match your resume.'}
+                      </p>
                     </div>
                   )}
                 </>
