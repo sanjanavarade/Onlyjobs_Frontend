@@ -7,14 +7,22 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import JobSeekerDashboard from './pages/JobSeekerDashboard';
 import ReferrerDashboard from './pages/ReferrerDashboard';
-import AdminDashboard from './pages/AdminDashboard';
 import JobBoard from './pages/JobBoard';
 import JobDetails from './pages/JobDetails';
 import { UserRole } from './types';
 import Navbar from './components/Navbar';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: UserRole[] }> = ({ children, allowedRoles }) => {
-  const { user } = useAuth();
+  const { user, initializing } = useAuth();
+  // Wait for the session-restore (/api/auth/me) to resolve before deciding,
+  // so a page reload doesn't redirect to /login prematurely.
+  if (initializing) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-10 h-10 border-2 border-brand-200 border-t-brand-500 rounded-full animate-spin" />
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" />;
   return <>{children}</>;
@@ -39,12 +47,6 @@ const AppContent: React.FC = () => (
         <Route path="/dashboard/referrer" element={
           <ProtectedRoute allowedRoles={[UserRole.REFERRER]}>
             <ReferrerDashboard />
-          </ProtectedRoute>
-        } />
-
-        <Route path="/dashboard/admin" element={
-          <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
-            <AdminDashboard />
           </ProtectedRoute>
         } />
       </Routes>

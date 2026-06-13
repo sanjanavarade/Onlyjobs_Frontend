@@ -9,20 +9,24 @@ const JobBoard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') ?? '');
   const [locationTerm, setLocationTerm] = useState(searchParams.get('loc') ?? '');
   const [jobs, setJobs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
+  // Debounced server-side search: waits 400ms after the last keystroke, then
+  // queries the backend with the search + location filters.
   useEffect(() => {
-    api.get<any[]>('/api/jobs').then(setJobs).catch(() => {});
-  }, []);
-
-  const term = searchTerm.toLowerCase();
-  const loc = locationTerm.toLowerCase();
-  const filteredJobs = jobs.filter(job => {
-    const matchesTerm =
-      job.title.toLowerCase().includes(term) ||
-      job.company_name?.toLowerCase().includes(term);
-    const matchesLoc = !loc || job.location?.toLowerCase().includes(loc);
-    return matchesTerm && matchesLoc;
-  });
+    const handle = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (locationTerm.trim()) params.set('location', locationTerm.trim());
+      const qs = params.toString();
+      setLoading(true);
+      api.get<any[]>(`/api/jobs${qs ? `?${qs}` : ''}`)
+        .then((data) => setJobs(data ?? []))
+        .catch(() => setJobs([]))
+        .finally(() => setLoading(false));
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [searchTerm, locationTerm]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
@@ -56,8 +60,33 @@ const JobBoard: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
-        {filteredJobs.map((job) => (
+      {loading && jobs.length === 0 ? (
+        <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 animate-pulse">
+              <div className="flex justify-between items-start mb-6">
+                <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+                <div className="h-6 w-24 bg-slate-100 dark:bg-slate-800 rounded-full"></div>
+              </div>
+              <div className="h-6 w-3/4 bg-slate-100 dark:bg-slate-800 rounded mb-3"></div>
+              <div className="h-4 w-1/2 bg-slate-100 dark:bg-slate-800 rounded mb-8"></div>
+              <div className="h-10 w-full bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+            </div>
+          ))}
+        </div>
+      ) : jobs.length === 0 ? (
+        <div className="py-20 text-center">
+          <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Search size={32} className="text-slate-300" />
+          </div>
+          <h3 className="text-xl font-bold dark:text-white">No jobs found</h3>
+          <p className="text-gray-500 mt-2">
+            {searchTerm || locationTerm ? 'Try adjusting your filters or search keywords' : 'No approved jobs are live yet — check back soon.'}
+          </p>
+        </div>
+      ) : (
+      <div className={`grid lg:grid-cols-3 md:grid-cols-2 gap-8 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+        {jobs.map((job) => (
           <div key={job.job_id} className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 group">
             <div className="flex justify-between items-start mb-6">
               <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center font-bold text-gray-500 overflow-hidden">
@@ -107,17 +136,8 @@ const JobBoard: React.FC = () => {
             </Link>
           </div>
         ))}
-
-        {filteredJobs.length === 0 && (
-          <div className="col-span-full py-20 text-center">
-            <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Search size={32} className="text-slate-300" />
-            </div>
-            <h3 className="text-xl font-bold dark:text-white">No jobs found</h3>
-            <p className="text-gray-500 mt-2">Try adjusting your filters or search keywords</p>
-          </div>
-        )}
       </div>
+      )}
     </div>
   );
 };

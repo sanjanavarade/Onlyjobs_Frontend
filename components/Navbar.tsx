@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Sun, Moon, Briefcase, User, LogOut, Menu, X, Wallet, ShieldCheck } from 'lucide-react';
@@ -22,12 +22,23 @@ const Navbar: React.FC = () => {
     switch (user.role) {
       case UserRole.JOB_SEEKER: return '/dashboard/seeker';
       case UserRole.REFERRER: return '/dashboard/referrer';
-      case UserRole.ADMIN: return '/dashboard/admin';
       default: return '/';
     }
   };
 
-  const navLinkClass = "text-slate-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-medium text-[15px]";
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `transition-colors font-medium text-[15px] ${
+      isActive
+        ? 'text-brand-600 dark:text-brand-400 font-semibold underline underline-offset-8 decoration-2 decoration-brand-500'
+        : 'text-slate-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400'
+    }`;
+
+  const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `block font-medium ${
+      isActive
+        ? 'text-brand-600 dark:text-brand-400 font-semibold underline underline-offset-4 decoration-2 decoration-brand-500'
+        : 'text-slate-600 dark:text-gray-300'
+    }`;
 
   return (
     <nav className="sticky top-0 z-50 glass border-b border-brand-100/70 dark:border-slate-800 px-4 md:px-8 py-3.5">
@@ -41,8 +52,8 @@ const Navbar: React.FC = () => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          <Link to="/" className={navLinkClass}>Home</Link>
-          <Link to="/jobs" className={navLinkClass}>Find Jobs</Link>
+          {!user && <NavLink to="/" end className={navLinkClass}>Home</NavLink>}
+          <NavLink to="/jobs" className={navLinkClass}>Find Jobs</NavLink>
 
           <div className="flex items-center gap-4 pl-2">
             <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-brand-50 dark:hover:bg-slate-800 text-slate-500 dark:text-gray-400 transition-colors">
@@ -66,10 +77,19 @@ const Navbar: React.FC = () => {
                   </button>
                 )}
 
-                <Link to={getDashboardLink()} className="flex items-center gap-2 text-slate-700 dark:text-gray-300 hover:text-brand-600 font-medium transition-colors">
+                <NavLink
+                  to={getDashboardLink()}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 font-medium transition-colors ${
+                      isActive
+                        ? 'text-brand-600 dark:text-brand-400 font-semibold underline underline-offset-8 decoration-2 decoration-brand-500'
+                        : 'text-slate-700 dark:text-gray-300 hover:text-brand-600'
+                    }`
+                  }
+                >
                   <User size={20} />
                   <span>Dashboard</span>
-                </Link>
+                </NavLink>
                 <button onClick={handleLogout} className="flex items-center gap-2 text-slate-400 hover:text-red-500 transition-colors" aria-label="Sign out">
                   <LogOut size={20} />
                 </button>
@@ -96,11 +116,11 @@ const Navbar: React.FC = () => {
       {/* Mobile Menu */}
       {isMenuOpen && (
         <div className="md:hidden mt-4 pb-4 space-y-4 border-t border-brand-100 dark:border-slate-800 pt-4">
-          <Link to="/" className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Home</Link>
-          <Link to="/jobs" className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Find Jobs</Link>
+          {!user && <NavLink to="/" end className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Home</NavLink>}
+          <NavLink to="/jobs" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Find Jobs</NavLink>
           {user ? (
             <>
-              <Link to={getDashboardLink()} className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
+              <NavLink to={getDashboardLink()} className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Dashboard</NavLink>
               <button onClick={handleLogout} className="block text-red-500 font-medium">Sign Out</button>
             </>
           ) : (

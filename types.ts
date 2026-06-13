@@ -1,8 +1,7 @@
 
 export enum UserRole {
   JOB_SEEKER = 'JOB_SEEKER',
-  REFERRER = 'REFERRER',
-  ADMIN = 'ADMIN'
+  REFERRER = 'REFERRER'
 }
 
 export interface User {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
-import { User, Briefcase, ShieldCheck, Mail, Lock, ArrowRight, UserPlus } from 'lucide-react';
+import { User, Briefcase, Mail, Lock, ArrowRight, UserPlus } from 'lucide-react';
 
 const LoginPage: React.FC = () => {
   const { login, register, loading } = useAuth();
@@ -13,9 +13,8 @@ const LoginPage: React.FC = () => {
   const [error, setError]       = useState('');
 
   const roles = [
-    { type: UserRole.JOB_SEEKER, icon: <User size={18} />,       title: 'Job Seeker' },
-    { type: UserRole.REFERRER,   icon: <Briefcase size={18} />,   title: 'Referrer' },
-    { type: UserRole.ADMIN,      icon: <ShieldCheck size={18} />, title: 'Admin' },
+    { type: UserRole.JOB_SEEKER, icon: <User size={18} />,     title: 'Job Seeker' },
+    { type: UserRole.REFERRER,   icon: <Briefcase size={18} />, title: 'Referrer' },
   ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -47,7 +46,7 @@ const LoginPage: React.FC = () => {
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-200 dark:shadow-none border border-gray-100 dark:border-slate-800 p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Role selector */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {roles.map((r) => (
                 <button key={r.type} type="button" onClick={() => setRole(r.type)}
                   className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
