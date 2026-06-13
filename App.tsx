@@ -21,7 +21,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: UserR
 };
 
 const AppContent: React.FC = () => (
-  <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+  <div className="min-h-screen flex flex-col bg-mint-50 dark:bg-slate-950 transition-colors duration-300">
     <Navbar />
     <main className="flex-grow">
       <Routes>
@@ -49,8 +49,8 @@ const AppContent: React.FC = () => (
         } />
       </Routes>
     </main>
-    <footer className="bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 py-8 px-4 text-center text-gray-500 text-sm">
-      <p>© 2024 ONLY JOBS. Built for the modern workforce.</p>
+    <footer className="bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800 py-8 px-4 text-center text-gray-500 text-sm">
+      <p>© 2024 ONLY JOBS. Get Referred. Get Hired.</p>
     </footer>
   </div>
 );

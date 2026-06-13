@@ -27,75 +27,89 @@ const Navbar: React.FC = () => {
     }
   };
 
+  const navLinkClass = "text-slate-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors font-medium text-[15px]";
+
   return (
-    <nav className="sticky top-0 z-50 glass border-b border-gray-200 dark:border-slate-800 px-4 md:px-8 py-3">
+    <nav className="sticky top-0 z-50 glass border-b border-brand-100/70 dark:border-slate-800 px-4 md:px-8 py-3.5">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="bg-brand-600 p-2 rounded-lg text-white group-hover:bg-brand-500 transition-colors">
-            <Briefcase size={24} />
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="bg-brand-500 p-2 rounded-xl text-white group-hover:bg-brand-600 transition-colors shadow-sm shadow-brand-500/30">
+            <Briefcase size={22} />
           </div>
-          <span className="font-bold text-xl tracking-tight dark:text-white">ONLY JOBS</span>
+          <span className="font-extrabold text-xl tracking-tight text-slate-800 dark:text-white">ONLY JOBS</span>
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-6">
-          <Link to="/jobs" className="text-gray-600 dark:text-gray-300 hover:text-brand-600 transition-colors font-medium">Find Jobs</Link>
-          
-          <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-gray-400">
-            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
+        <div className="hidden md:flex items-center gap-8">
+          <Link to="/" className={navLinkClass}>Home</Link>
+          <Link to="/jobs" className={navLinkClass}>Find Jobs</Link>
 
-          {user ? (
-            <div className="flex items-center gap-4">
-              {user.isWalletConnected ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-full text-green-700 dark:text-green-400 text-xs font-medium">
-                  <ShieldCheck size={14} />
-                  <span>Verified Identity</span>
-                </div>
-              ) : (
-                <button 
-                  onClick={connectWallet}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full text-gray-700 dark:text-gray-300 text-xs font-medium transition-all"
-                >
-                  <Wallet size={14} />
-                  <span>Connect Wallet</span>
+          <div className="flex items-center gap-4 pl-2">
+            <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-brand-50 dark:hover:bg-slate-800 text-slate-500 dark:text-gray-400 transition-colors">
+              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+
+            {user ? (
+              <div className="flex items-center gap-4">
+                {user.isWalletConnected ? (
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-50 dark:bg-green-900/20 border border-brand-200 dark:border-green-800 rounded-full text-brand-700 dark:text-green-400 text-xs font-semibold">
+                    <ShieldCheck size={14} />
+                    <span>Verified Identity</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={connectWallet}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full text-slate-700 dark:text-gray-300 text-xs font-semibold transition-all"
+                  >
+                    <Wallet size={14} />
+                    <span>Connect Wallet</span>
+                  </button>
+                )}
+
+                <Link to={getDashboardLink()} className="flex items-center gap-2 text-slate-700 dark:text-gray-300 hover:text-brand-600 font-medium transition-colors">
+                  <User size={20} />
+                  <span>Dashboard</span>
+                </Link>
+                <button onClick={handleLogout} className="flex items-center gap-2 text-slate-400 hover:text-red-500 transition-colors" aria-label="Sign out">
+                  <LogOut size={20} />
                 </button>
-              )}
-              
-              <Link to={getDashboardLink()} className="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-brand-600 font-medium transition-colors">
-                <User size={20} />
-                <span>Dashboard</span>
-              </Link>
-              <button onClick={handleLogout} className="flex items-center gap-2 text-red-500 hover:text-red-600 font-medium transition-colors">
-                <LogOut size={20} />
-              </button>
-            </div>
-          ) : (
-            <Link to="/login" className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg transition-all shadow-lg shadow-brand-500/20">
-              Sign In
-            </Link>
-          )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <Link to="/login" className="text-slate-700 dark:text-gray-200 hover:text-brand-600 font-semibold text-[15px] transition-colors">
+                  Login
+                </Link>
+                <Link to="/login" className="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-full transition-all shadow-md shadow-brand-500/25 hover:-translate-y-0.5">
+                  Register Now
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Mobile menu toggle */}
-        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-gray-600 dark:text-gray-400">
+        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-slate-600 dark:text-gray-400">
           {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden mt-4 pb-4 space-y-4 border-t border-gray-100 dark:border-slate-800 pt-4 animate-in fade-in slide-in-from-top-2">
-          <Link to="/jobs" className="block text-gray-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Find Jobs</Link>
+        <div className="md:hidden mt-4 pb-4 space-y-4 border-t border-brand-100 dark:border-slate-800 pt-4">
+          <Link to="/" className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Home</Link>
+          <Link to="/jobs" className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Find Jobs</Link>
           {user ? (
             <>
-              <Link to={getDashboardLink()} className="block text-gray-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
+              <Link to={getDashboardLink()} className="block text-slate-600 dark:text-gray-300 font-medium" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
               <button onClick={handleLogout} className="block text-red-500 font-medium">Sign Out</button>
             </>
           ) : (
-            <Link to="/login" className="block text-brand-600 font-bold" onClick={() => setIsMenuOpen(false)}>Login</Link>
+            <div className="flex flex-col gap-3 pt-1">
+              <Link to="/login" className="text-slate-700 dark:text-gray-200 font-semibold" onClick={() => setIsMenuOpen(false)}>Login</Link>
+              <Link to="/login" className="px-5 py-2.5 bg-brand-500 text-white font-semibold rounded-full text-center" onClick={() => setIsMenuOpen(false)}>Register Now</Link>
+            </div>
           )}
-          <button onClick={toggleTheme} className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+          <button onClick={toggleTheme} className="flex items-center gap-2 text-slate-600 dark:text-gray-300">
             {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
             <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
           </button>

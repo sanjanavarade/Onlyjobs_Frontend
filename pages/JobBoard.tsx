@@ -1,21 +1,28 @@
 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, MapPin, Briefcase, DollarSign, Filter, BadgeCheck, ArrowRight } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Search, MapPin, Briefcase, DollarSign, BadgeCheck, ArrowRight } from 'lucide-react';
 import { api } from '../services/api';
 
 const JobBoard: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') ?? '');
+  const [locationTerm, setLocationTerm] = useState(searchParams.get('loc') ?? '');
   const [jobs, setJobs] = useState<any[]>([]);
 
   useEffect(() => {
     api.get<any[]>('/api/jobs').then(setJobs).catch(() => {});
   }, []);
 
-  const filteredJobs = jobs.filter(job =>
-    job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    job.company_name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const term = searchTerm.toLowerCase();
+  const loc = locationTerm.toLowerCase();
+  const filteredJobs = jobs.filter(job => {
+    const matchesTerm =
+      job.title.toLowerCase().includes(term) ||
+      job.company_name?.toLowerCase().includes(term);
+    const matchesLoc = !loc || job.location?.toLowerCase().includes(loc);
+    return matchesTerm && matchesLoc;
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
@@ -26,22 +33,25 @@ const JobBoard: React.FC = () => {
         <div className="flex flex-col md:flex-row gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-xl shadow-slate-200 dark:shadow-none border border-gray-100 dark:border-slate-800">
           <div className="flex-grow relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Search by title, company, or keyword"
               value={searchTerm}
+              maxLength={80}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-12 pr-4 py-3 rounded-xl border-none bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 transition-all outline-none"
             />
           </div>
-          <div className="flex gap-4">
-            <button className="flex items-center gap-2 px-6 py-3 bg-slate-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 font-bold rounded-xl hover:bg-slate-200 transition-all">
-              <Filter size={20} />
-              Filters
-            </button>
-            <button className="px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-600/20 transition-all">
-              Search
-            </button>
+          <div className="relative md:w-64">
+            <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <input
+              type="text"
+              placeholder="Location"
+              value={locationTerm}
+              maxLength={80}
+              onChange={(e) => setLocationTerm(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-xl border-none bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-brand-500 transition-all outline-none"
+            />
           </div>
         </div>
       </div>
