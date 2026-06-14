@@ -1,11 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { api, BASE } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   Users, CheckCircle, XCircle, ShieldCheck, BadgeCheck, Zap,
   Plus, Briefcase, Building2, MapPin, DollarSign, Loader2, X, Clock, AlertCircle,
-  UserPlus, Lock, Fingerprint, Link2, Eye, EyeOff,
+  UserPlus, Lock, Fingerprint, Link2, Eye, EyeOff, FileText,
 } from 'lucide-react';
 
 const JOB_TYPES = [
@@ -245,6 +245,7 @@ const ReferrerDashboard: React.FC = () => {
                 <tr>
                   <th className="px-8 py-4">Candidate</th>
                   <th className="px-8 py-4">Job Role</th>
+                  <th className="px-8 py-4">Resume</th>
                   <th className="px-8 py-4">Requested At</th>
                   <th className="px-8 py-4">Status</th>
                   <th className="px-8 py-4 text-right">Actions</th>
@@ -266,6 +267,21 @@ const ReferrerDashboard: React.FC = () => {
                     </td>
                     <td className="px-8 py-6">
                       <div className="text-sm font-medium dark:text-gray-300">{req.title}</div>
+                    </td>
+                    <td className="px-8 py-6">
+                      {req.resume_url ? (
+                        <a
+                          href={`${BASE}${req.resume_url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="View résumé"
+                          className="inline-flex items-center gap-1.5 text-brand-600 hover:text-brand-700 dark:text-brand-400 text-sm font-semibold transition-colors"
+                        >
+                          <FileText size={18} /> View
+                        </a>
+                      ) : (
+                        <span className="text-xs text-gray-400" title="No résumé uploaded">—</span>
+                      )}
                     </td>
                     <td className="px-8 py-6 text-sm text-gray-500">
                       {new Date(req.applied_at).toLocaleDateString()}
